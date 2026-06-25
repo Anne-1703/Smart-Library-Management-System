@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block title %}My Borrowed Books{% endblock %}
+
+{% block content %}
+<section class="sl-section">
+  <div class="container">
+    <div class="sl-section-heading">
+      <div>
+        <span class="sl-eyebrow">My loans</span>
+        <h2>Borrowed Books</h2>
+      </div>
+    </div>
+
+    {% if pay_fine_target %}
+    <div class="sl-card p-4 mb-4" style="border-color:var(--brick);">
+      <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
+        <div>
+          <strong class="d-block">Confirm payment</strong>
+          <span class="sl-footer-muted">Pay outstanding fine of <strong class="sl-mono">Rs. {{ pay_fine_target.amount }}</strong> for "{{ pay_fine_target.borrowed_book.book.title }}".</span>
+        </div>
+        <form method="post" action="{% url 'pay_fine' pay_fine_target.id %}">
+          {% csrf_token %}
+          <button type="submit" class="btn sl-btn-danger-soft"><i class="fa-solid fa-credit-card me-2"></i>Pay Now</button>
+        </form>
+      </div>
+    </div>
+    {% endif %}
+
+    <div class="sl-panel">
+      <div class="sl-panel-title"><h5><i class="fa-solid fa-book me-2"></i>Currently Borrowed</h5></div>
+      {% if active %}
+      <div class="table-responsive">
+        <table class="table sl-table align-middle">
+          <thead><tr><th>Book</th><th>Borrowed</th><th>Due Date</th><th>Status</th><th></th></tr></thead>
+          <tbody>
+          {% for record in active %}
+            <tr>
+              <td><a href="{% url 'book_detail' record.book.id %}">{{ record.book.title }}</a></td>
+              <td>{{ record.borrow_date }}</td>
+              <td>{{ record.due_date }}</td>
+              <td>
+                {% if record.is_overdue %}
+                  <span class="sl-tag sl-tag-overdue">Overdue ({{ record.days_overdue }}d)</span>
+                {% else %}
+                  <span class="sl-tag sl-tag-available">On time</span>
+                {% endif %}
+              </td>
+              <td class="text-end">
+                <a href="{% url 'download_borrow_slip' record.id %}" class="btn sl-icon-btn" title="Download slip"><i class="fa-solid fa-file-pdf"></i></a>
+                <form method="post" action="{% url 'return_book' record.id %}" class="d-inline">
+                  {% csrf_token %}
+                  <button type="submit" class="btn sl-btn-outline-sage">Return</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <p class="sl-footer-muted mb-0">You have no books borrowed right now.</p>
+      {% endif %}
+    </div>
+
+    <div class="sl-panel">
+      <div class="sl-panel-title"><h5><i class="fa-solid fa-clock-rotate-left me-2"></i>History</h5></div>
+      {% if history %}
+      <div class="table-responsive">
+        <table class="table sl-table align-middle">
+          <thead><tr><th>Book</th><th>Borrowed</th><th>Returned</th><th>Fine</th><th></th></tr></thead>
+          <tbody>
+          {% for record in history %}
+            <tr>
+              <td>{{ record.book.title }}</td>
+              <td>{{ record.borrow_date }}</td>
+              <td>{{ record.return_date }}</td>
+              <td>
+                {% if record.fine_amount > 0 %}
+                  {% if record.fine.is_paid %}
+                    <span class="sl-tag sl-tag-available">Rs. {{ record.fine_amount }} paid</span>
+                  {% else %}
+                    <span class="sl-tag sl-tag-overdue">Rs. {{ record.fine_amount }} unpaid</span>
+                  {% endif %}
+                {% else %}
+                  <span class="sl-footer-muted">—</span>
+                {% endif %}
+              </td>
+              <td class="text-end">
+                {% if record.fine_amount > 0 and not record.fine.is_paid %}
+                <a href="{% url 'pay_fine' record.fine.id %}" class="btn sl-btn-danger-soft">Pay Fine</a>
+                {% else %}
+                <a href="{% url 'download_borrow_slip' record.id %}" class="btn sl-icon-btn" title="Download slip"><i class="fa-solid fa-file-pdf"></i></a>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <p class="sl-footer-muted mb-0">No borrowing history yet.</p>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

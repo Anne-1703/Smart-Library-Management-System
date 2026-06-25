@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Reading: {{ book.title }}{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">{% endblock %}
+
+{% block content %}
+<section class="sl-section">
+  <div class="container">
+    <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+      <div>
+        <span class="sl-eyebrow">Now reading</span>
+        <h2 class="mb-0">{{ book.title }}</h2>
+        <span class="sl-footer-muted">by {{ book.author }}</span>
+      </div>
+      <div class="d-flex gap-2">
+        <a href="{% url 'book_detail' book.id %}" class="btn sl-btn-ghost"><i class="fa-solid fa-arrow-left me-2"></i>Back to Book</a>
+        <a href="{{ book.ebook_file.url }}" download class="btn sl-btn-primary"><i class="fa-solid fa-download me-2"></i>Download</a>
+      </div>
+    </div>
+
+    {% if book.ebook_file.url|lower|slice:"-4:" == ".pdf" %}
+      <iframe src="{{ book.ebook_file.url }}" class="sl-reader-frame"></iframe>
+    {% else %}
+      <div class="sl-empty-state sl-card">
+        <i class="fa-solid fa-file"></i>
+        <p class="mb-3">This file type can't be previewed in the browser.</p>
+        <a href="{{ book.ebook_file.url }}" download class="btn sl-btn-primary">Download to Read</a>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Manage Books{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">{% endblock %}
+
+{% block content %}
+<section class="sl-section">
+  <div class="container">
+    <div class="sl-dash-header">
+      <div>
+        <span class="sl-eyebrow">Catalog management</span>
+        <h1>Manage Books</h1>
+      </div>
+      <a href="{% url 'add_book' %}" class="btn sl-btn-primary"><i class="fa-solid fa-plus me-2"></i>Add Book</a>
+    </div>
+
+    <form method="get" class="sl-card p-3 mb-4 row g-2">
+      <div class="col-md-9">
+        <input type="search" name="q" value="{{ query }}" class="form-control" placeholder="Search by title, author, or ISBN…">
+      </div>
+      <div class="col-md-3">
+        <button type="submit" class="btn sl-btn-primary w-100"><i class="fa-solid fa-magnifying-glass me-1"></i>Search</button>
+      </div>
+    </form>
+
+    <div class="sl-panel">
+      {% if page_obj %}
+      <div class="table-responsive">
+        <table class="table sl-table align-middle">
+          <thead><tr><th>Cover</th><th>Title</th><th>Author</th><th>Category</th><th>ISBN</th><th>Stock</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
+          <tbody>
+          {% for book in page_obj %}
+            <tr>
+              <td>
+                {% if book.cover_image %}<img src="{{ book.cover_image.url }}" style="width:34px;height:46px;object-fit:cover;border-radius:4px;" alt="">
+                {% else %}<div style="width:34px;height:46px;background:var(--paper-soft);border-radius:4px;"></div>{% endif %}
+              </td>
+              <td><a href="{% url 'book_detail' book.id %}">{{ book.title }}</a></td>
+              <td>{{ book.author }}</td>
+              <td>{% if book.category %}{{ book.category.name }}{% else %}—{% endif %}</td>
+              <td class="sl-mono small">{{ book.isbn }}</td>
+              <td>{{ book.available_quantity }}/{{ book.quantity }}{% if book.is_low_stock %} <i class="fa-solid fa-triangle-exclamation" style="color:var(--brick);" title="Low stock"></i>{% endif %}</td>
+              <td>{% if book.is_active %}<span class="sl-tag sl-tag-available">Active</span>{% else %}<span class="sl-tag sl-tag-overdue">Inactive</span>{% endif %}</td>
+              <td class="text-end">
+                <a href="{% url 'edit_book' book.id %}" class="btn sl-icon-btn" title="Edit"><i class="fa-solid fa-pen"></i></a>
+                <a href="{% url 'delete_book' book.id %}" class="btn sl-icon-btn" title="Delete" data-confirm="Delete '{{ book.title }}'? This cannot be undone."><i class="fa-solid fa-trash"></i></a>
+              </td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      {% if page_obj.paginator.num_pages > 1 %}
+      <nav class="mt-3">
+        <ul class="pagination justify-content-center mb-0">
+          {% if page_obj.has_previous %}<li class="page-item"><a class="page-link" href="?q={{ query }}&page={{ page_obj.previous_page_number }}">Previous</a></li>{% endif %}
+          {% for num in page_obj.paginator.page_range %}
+          <li class="page-item {% if num == page_obj.number %}active{% endif %}"><a class="page-link" href="?q={{ query }}&page={{ num }}">{{ num }}</a></li>
+          {% endfor %}
+          {% if page_obj.has_next %}<li class="page-item"><a class="page-link" href="?q={{ query }}&page={{ page_obj.next_page_number }}">Next</a></li>{% endif %}
+        </ul>
+      </nav>
+      {% endif %}
+      {% else %}
+      <p class="sl-footer-muted mb-0 text-center py-4">No books found.</p>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

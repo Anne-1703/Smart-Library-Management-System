@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Study Room Reservations{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">{% endblock %}
+
+{% block content %}
+<section class="sl-section">
+  <div class="container">
+    <div class="sl-dash-header">
+      <div>
+        <span class="sl-eyebrow">Quiet space</span>
+        <h1>Study Room Reservations</h1>
+      </div>
+    </div>
+
+    <div class="sl-panel">
+      {% if reservations %}
+      <div class="table-responsive">
+        <table class="table sl-table align-middle">
+          <thead><tr><th>Student</th><th>Seat</th><th>Date</th><th>Time</th><th>Status</th></tr></thead>
+          <tbody>
+          {% for res in reservations %}
+            <tr>
+              <td>{{ res.student.username }}</td>
+              <td class="sl-mono">{{ res.seat_number }}</td>
+              <td>{{ res.date }}</td>
+              <td>{{ res.start_time }} – {{ res.end_time }}</td>
+              <td>
+                {% if res.status == "CONFIRMED" %}<span class="sl-tag sl-tag-available">Confirmed</span>
+                {% elif res.status == "CANCELLED" %}<span class="sl-tag sl-tag-overdue">Cancelled</span>
+                {% else %}<span class="sl-tag sl-tag-category">Completed</span>{% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <p class="sl-footer-muted mb-0 text-center py-4">No reservations have been made yet.</p>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

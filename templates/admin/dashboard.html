@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">{% endblock %}
+
+{% block content %}
+<section class="sl-section">
+  <div class="container">
+    <div class="sl-dash-header">
+      <div>
+        <span class="sl-eyebrow">Library control desk</span>
+        <h1>{% if user.is_admin_role %}Admin{% else %}Librarian{% endif %} Dashboard</h1>
+      </div>
+      <div class="d-flex gap-2 flex-wrap">
+        <a href="{% url 'quick_scan_issue' %}" class="btn sl-btn-ghost"><i class="fa-solid fa-qrcode me-2"></i>Quick Issue</a>
+        <a href="{% url 'quick_scan_return' %}" class="btn sl-btn-ghost"><i class="fa-solid fa-arrow-rotate-left me-2"></i>Quick Return</a>
+        <a href="{% url 'add_book' %}" class="btn sl-btn-primary"><i class="fa-solid fa-plus me-2"></i>Add Book</a>
+      </div>
+    </div>
+
+    <div class="sl-kpi-grid">
+      <div class="sl-kpi kpi-ink"><i class="fa-solid fa-book kpi-icon"></i><div class="num">{{ total_books }}</div><div class="label">Total Books</div></div>
+      <div class="sl-kpi kpi-brass"><i class="fa-solid fa-user-graduate kpi-icon"></i><div class="num">{{ total_students }}</div><div class="label">Students</div></div>
+      <div class="sl-kpi kpi-sage"><i class="fa-solid fa-right-from-bracket kpi-icon"></i><div class="num">{{ issued }}</div><div class="label">Issued</div></div>
+      <div class="sl-kpi kpi-ink"><i class="fa-solid fa-right-to-bracket kpi-icon"></i><div class="num">{{ returned }}</div><div class="label">Returned</div></div>
+      <div class="sl-kpi kpi-brick"><i class="fa-solid fa-triangle-exclamation kpi-icon"></i><div class="num">{{ overdue }}</div><div class="label">Overdue</div></div>
+      <div class="sl-kpi kpi-sage"><i class="fa-solid fa-coins kpi-icon"></i><div class="num">Rs. {{ fine_collected }}</div><div class="label">Fines Collected</div></div>
+      <div class="sl-kpi kpi-brick"><i class="fa-solid fa-hourglass-half kpi-icon"></i><div class="num">Rs. {{ fine_pending }}</div><div class="label">Fines Pending</div></div>
+    </div>
+
+    <div class="sl-dash-grid">
+      <div>
+        <div class="sl-panel">
+          <div class="sl-panel-title"><h5><i class="fa-solid fa-clock-rotate-left me-2"></i>Recent Borrowing Activity</h5><a href="{% url 'reports' %}">View reports</a></div>
+          {% if recent_borrows %}
+          <div class="table-responsive">
+            <table class="table sl-table align-middle">
+              <thead><tr><th>Book</th><th>Student</th><th>Borrowed</th><th>Status</th></tr></thead>
+              <tbody>
+              {% for record in recent_borrows %}
+                <tr>
+                  <td>{{ record.book.title }}</td>
+                  <td>{{ record.student.username }}</td>
+                  <td>{{ record.borrow_date }}</td>
+                  <td>
+                    {% if record.status == "BORROWED" %}
+                      {% if record.is_overdue %}<span class="sl-tag sl-tag-overdue">Overdue</span>{% else %}<span class="sl-tag sl-tag-available">Borrowed</span>{% endif %}
+                    {% else %}<span class="sl-tag sl-tag-category">Returned</span>{% endif %}
+                  </td>
+                </tr>
+              {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          {% else %}
+          <p class="sl-footer-muted mb-0">No borrowing activity yet.</p>
+          {% endif %}
+        </div>
+
+        <div class="sl-panel">
+          <div class="sl-panel-title"><h5><i class="fa-solid fa-star me-2"></i>Most Popular Books</h5></div>
+          {% if popular_books %}
+          <div class="table-responsive">
+            <table class="table sl-table align-middle">
+              <thead><tr><th>Book</th><th>Author</th><th>Times Borrowed</th></tr></thead>
+              <tbody>
+              {% for book in popular_books %}
+                <tr><td>{{ book.title }}</td><td>{{ book.author }}</td><td class="sl-mono">{{ book.borrow_count }}</td></tr>
+              {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          {% else %}
+          <p class="sl-footer-muted mb-0">No borrowing data yet.</p>
+          {% endif %}
+        </div>
+      </div>
+
+      <div>
+        <div class="sl-panel">
+          <div class="sl-panel-title"><h5><i class="fa-solid fa-box-open me-2"></i>Low Stock Alerts</h5></div>
+          {% if low_stock_books %}
+            {% for book in low_stock_books %}
+            <div class="d-flex justify-content-between align-items-center mb-2 pb-2" style="border-bottom:1px solid var(--hairline);">
+              <span class="small">{{ book.title }}</span>
+              <span class="sl-tag sl-tag-overdue">{{ book.available_quantity }} left</span>
+            </div>
+            {% endfor %}
+          {% else %}
+          <p class="sl-footer-muted mb-0">Stock levels look healthy.</p>
+          {% endif %}
+        </div>
+
+        <div class="sl-quick-grid">
+          <a href="{% url 'manage_books' %}" class="sl-quick-tile"><i class="fa-solid fa-book"></i>Manage Books</a>
+          <a href="{% url 'manage_users' %}" class="sl-quick-tile"><i class="fa-solid fa-users"></i>Students</a>
+          {% if user.is_admin_role %}<a href="{% url 'manage_librarians' %}" class="sl-quick-tile"><i class="fa-solid fa-user-tie"></i>Librarians</a>{% endif %}
+          <a href="{% url 'manage_fines' %}" class="sl-quick-tile"><i class="fa-solid fa-coins"></i>Fines</a>
+          <a href="{% url 'reservations_admin' %}" class="sl-quick-tile"><i class="fa-regular fa-calendar"></i>Reservations</a>
+          <a href="{% url 'reports' %}" class="sl-quick-tile"><i class="fa-solid fa-chart-line"></i>Reports</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}Browse Books{% endblock %}
+
+{% block content %}
+<section class="sl-section">
+  <div class="container">
+    <div class="sl-section-heading">
+      <div>
+        <span class="sl-eyebrow">Catalog</span>
+        <h2>Browse Books</h2>
+      </div>
+    </div>
+
+    <form method="get" class="sl-card p-3 mb-4 row g-2 align-items-center">
+      <div class="col-md-7">
+        <input type="search" name="q" value="{{ query }}" class="form-control" placeholder="Search by title, author, ISBN, or category…">
+      </div>
+      <div class="col-md-3">
+        <select name="category" class="form-select">
+          <option value="">All categories</option>
+          {% for cat in categories %}
+          <option value="{{ cat.id }}" {% if selected_category == cat.id|stringformat:"s" %}selected{% endif %}>{{ cat.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <button type="submit" class="btn sl-btn-primary w-100"><i class="fa-solid fa-magnifying-glass me-1"></i>Search</button>
+      </div>
+    </form>
+
+    {% if page_obj %}
+    <p class="sl-footer-muted">{{ page_obj.paginator.count }} book{{ page_obj.paginator.count|pluralize }} found</p>
+    <div class="row g-4">
+      {% for book in page_obj %}
+      <div class="col-6 col-md-4 col-lg-3">
+        <a href="{% url 'book_detail' book.id %}" class="sl-book-card text-decoration-none d-block">
+          <div class="sl-book-cover">
+            {% if book.cover_image %}
+              <img src="{{ book.cover_image.url }}" alt="{{ book.title }}">
+            {% else %}
+              <i class="fa-solid fa-book placeholder-icon"></i>
+            {% endif %}
+          </div>
+          <div class="sl-book-card-body">
+            <div class="sl-book-title">{{ book.title }}</div>
+            <div class="sl-book-author">{{ book.author }}</div>
+            <div class="sl-book-meta">
+              {% if book.is_available %}
+                <span class="sl-tag sl-tag-available">Available</span>
+              {% else %}
+                <span class="sl-tag sl-tag-unavailable">Out of stock</span>
+              {% endif %}
+              {% if book.category %}<span class="sl-tag sl-tag-category">{{ book.category.name }}</span>{% endif %}
+            </div>
+          </div>
+        </a>
+      </div>
+      {% endfor %}
+    </div>
+
+    {% if page_obj.paginator.num_pages > 1 %}
+    <nav class="mt-5">
+      <ul class="pagination justify-content-center">
+        {% if page_obj.has_previous %}
+        <li class="page-item"><a class="page-link" href="?q={{ query }}&category={{ selected_category }}&page={{ page_obj.previous_page_number }}">Previous</a></li>
+        {% endif %}
+        {% for num in page_obj.paginator.page_range %}
+        <li class="page-item {% if num == page_obj.number %}active{% endif %}">
+          <a class="page-link" href="?q={{ query }}&category={{ selected_category }}&page={{ num }}">{{ num }}</a>
+        </li>
+        {% endfor %}
+        {% if page_obj.has_next %}
+        <li class="page-item"><a class="page-link" href="?q={{ query }}&category={{ selected_category }}&page={{ page_obj.next_page_number }}">Next</a></li>
+        {% endif %}
+      </ul>
+    </nav>
+    {% endif %}
+    {% else %}
+    <div class="sl-empty-state">
+      <i class="fa-solid fa-book-open"></i>
+      <p class="mb-0">No books matched your search.</p>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

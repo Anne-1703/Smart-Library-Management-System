@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}About{% endblock %}
+
+{% block content %}
+<section class="sl-section">
+  <div class="container" style="max-width:760px;">
+    <span class="sl-eyebrow">About us</span>
+    <h1 class="mb-3">A reading room, reimagined.</h1>
+    <p class="lead text-ink-soft" style="color:var(--ink-soft);">
+      Smart Library Management System brings the warmth of a neighborhood reading room online — a single desk
+      where students, librarians, and administrators can manage every part of borrowing, returning, and
+      discovering books.
+    </p>
+
+    <div class="row g-4 mt-4">
+      <div class="col-md-4">
+        <div class="sl-card p-4 h-100">
+          <i class="fa-solid fa-book-open mb-3" style="font-size:1.6rem;color:var(--brass-dark);"></i>
+          <h5>For Students</h5>
+          <p class="sl-footer-muted mb-0">Search the catalog, borrow and return books, read e-books, track your
+            reading streak, get personalized recommendations, and reserve a study seat.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="sl-card p-4 h-100">
+          <i class="fa-solid fa-qrcode mb-3" style="font-size:1.6rem;color:var(--brass-dark);"></i>
+          <h5>For Librarians</h5>
+          <p class="sl-footer-muted mb-0">Issue and return books instantly by scanning a QR code, manage stock
+            levels, and keep the catalog organized and up to date.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="sl-card p-4 h-100">
+          <i class="fa-solid fa-chart-line mb-3" style="font-size:1.6rem;color:var(--brass-dark);"></i>
+          <h5>For Admins</h5>
+          <p class="sl-footer-muted mb-0">Get a complete view of the library — borrowing trends, fines collected,
+            low-stock alerts, and downloadable reports — at a glance.</p>
+        </div>
+      </div>
+    </div>
+
+    <hr class="sl-divider my-5">
+    <p class="sl-footer-muted">
+      Every book added to the catalog automatically receives a unique QR code and barcode, used throughout the
+      system for fast, paper-free issuing and returns at the front desk.
+    </p>
+  </div>
+</section>
+{% endblock %}

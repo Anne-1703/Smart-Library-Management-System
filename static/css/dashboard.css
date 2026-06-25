@@ -1,0 +1,97 @@
+/* =====================================================================
+   DASHBOARD.CSS — admin & student dashboard layout, KPI grids,
+   chart containers, leaderboard, reservation grid, QR scan console.
+===================================================================== */
+
+.sl-dash-header{
+  display:flex; align-items:flex-end; justify-content:space-between;
+  flex-wrap:wrap; gap:1rem; margin-bottom:1.8rem;
+}
+.sl-dash-header h1{ font-size:2rem; margin:0; }
+.sl-dash-header .sl-eyebrow{ font-family: var(--font-mono); font-size:0.74rem; letter-spacing:0.12em; text-transform:uppercase; color: var(--brass-dark); }
+
+/* ---------------- KPI GRID ---------------- */
+.sl-kpi-grid{
+  display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr));
+  gap:1rem; margin-bottom:2rem;
+}
+.sl-kpi{ position:relative; overflow:hidden; }
+.sl-kpi i.kpi-icon{
+  position:absolute; right:0.9rem; top:0.9rem; font-size:1.4rem; color: var(--hairline);
+}
+.sl-kpi.kpi-brass .num{ color: var(--brass-dark); }
+.sl-kpi.kpi-sage .num{ color: var(--sage); }
+.sl-kpi.kpi-brick .num{ color: var(--brick); }
+.sl-kpi.kpi-ink .num{ color: var(--ink); }
+
+/* ---------------- DASHBOARD LAYOUT ---------------- */
+.sl-dash-grid{ display:grid; grid-template-columns: 2fr 1fr; gap:1.5rem; }
+@media (max-width: 992px){ .sl-dash-grid{ grid-template-columns: 1fr; } }
+
+.sl-panel{ background: var(--card); border:1px solid var(--hairline); border-radius: var(--radius); padding:1.5rem; margin-bottom:1.5rem; }
+.sl-panel-title{ display:flex; align-items:center; justify-content:space-between; margin-bottom:1.1rem; }
+.sl-panel-title h5{ font-family: var(--font-display); font-weight:700; margin:0; font-size:1.1rem; }
+.sl-panel-title a{ font-size:0.82rem; font-weight:600; }
+
+/* ---------------- QUICK ACTION TILES ---------------- */
+.sl-quick-grid{ display:grid; grid-template-columns:repeat(auto-fit, minmax(150px,1fr)); gap:0.9rem; }
+.sl-quick-tile{
+  display:flex; flex-direction:column; align-items:center; gap:0.5rem;
+  background: var(--paper-soft); border:1px solid var(--hairline); border-radius: var(--radius);
+  padding:1.2rem 0.8rem; text-align:center; color: var(--ink); font-weight:600; font-size:0.85rem;
+  transition: var(--transition);
+}
+.sl-quick-tile i{ font-size:1.5rem; color: var(--brass-dark); }
+.sl-quick-tile:hover{ background: var(--brass); color:#fff; transform: translateY(-2px); }
+.sl-quick-tile:hover i{ color:#fff; }
+
+/* ---------------- CHART CONTAINERS ---------------- */
+.sl-chart-card{ background: var(--card); border:1px solid var(--hairline); border-radius: var(--radius); padding:1.5rem; }
+.sl-chart-wrap{ position:relative; height: 280px; }
+.sl-chart-wrap.sl-chart-sm{ height: 220px; }
+
+/* ---------------- LEADERBOARD ---------------- */
+.sl-leaderboard-row{
+  display:flex; align-items:center; gap:1rem; padding:0.85rem 1rem;
+  border-bottom:1px solid var(--hairline);
+}
+.sl-leaderboard-row:last-child{ border-bottom:none; }
+.sl-rank{
+  width:34px; height:34px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+  font-family: var(--font-mono); font-weight:700; background: var(--paper-soft); color: var(--ink-soft); flex-shrink:0;
+}
+.sl-leaderboard-row.rank-1 .sl-rank{ background: linear-gradient(145deg, #F4D58C, var(--brass)); color:#fff; }
+.sl-leaderboard-row.rank-2 .sl-rank{ background:#D9D9D9; color:#555; }
+.sl-leaderboard-row.rank-3 .sl-rank{ background:#E3B58C; color:#704214; }
+.sl-leaderboard-name{ font-weight:700; flex:1; }
+.sl-leaderboard-count{ font-family: var(--font-mono); font-weight:700; color: var(--sage); }
+
+/* ---------------- RESERVATION SEAT GRID ---------------- */
+.sl-seat-legend span{ display:inline-flex; align-items:center; gap:0.35rem; font-size:0.8rem; margin-right:1rem; }
+.sl-seat-legend i{ width:10px; height:10px; border-radius:3px; display:inline-block; }
+
+/* ---------------- QR / SCAN CONSOLE ---------------- */
+.sl-scan-card{ max-width:520px; margin:0 auto; }
+.sl-scan-icon{
+  width:72px; height:72px; border-radius:50%; background: var(--paper-soft); color: var(--brass-dark);
+  display:flex; align-items:center; justify-content:center; font-size:1.8rem; margin:0 auto 1rem;
+}
+.sl-qr-preview img, .sl-barcode-preview img{ max-width:140px; background:#fff; border-radius:6px; padding:0.4rem; border:1px solid var(--hairline); }
+
+/* ---------------- PROGRESS BAR (reading streak / fines) ---------------- */
+.sl-progress{ height:8px; border-radius:50px; background: var(--paper-soft); overflow:hidden; }
+.sl-progress > div{ height:100%; background: var(--brass); }
+
+/* ---------------- NOTIFICATIONS LIST ---------------- */
+.sl-notif-item{ display:flex; gap:0.8rem; padding:0.85rem 0; border-bottom:1px solid var(--hairline); }
+.sl-notif-item:last-child{ border-bottom:none; }
+.sl-notif-icon{ width:36px; height:36px; border-radius:50%; background: var(--paper-soft); color: var(--brass-dark); display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.sl-notif-item.unread{ background: rgba(192,138,62,0.05); border-radius:8px; padding-left:0.6rem; }
+
+/* ---------------- E-BOOK READER ---------------- */
+.sl-reader-frame{ width:100%; height:75vh; border:1px solid var(--hairline); border-radius: var(--radius); background:#fff; }
+
+@media (max-width: 768px){
+  .sl-dash-header h1{ font-size:1.5rem; }
+  .sl-chart-wrap{ height:220px; }
+}

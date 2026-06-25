@@ -1,0 +1,181 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{% if notifications_page is not None %}Notifications{% else %}Dashboard{% endif %}{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">{% endblock %}
+
+{% block content %}
+<section class="sl-section">
+  <div class="container">
+
+    {% if notifications_page is not None %}
+      <div class="sl-dash-header">
+        <div>
+          <span class="sl-eyebrow">Stay updated</span>
+          <h1>Notifications</h1>
+        </div>
+        <a href="{% url 'student_dashboard' %}" class="btn sl-btn-ghost"><i class="fa-solid fa-arrow-left me-2"></i>Back to Dashboard</a>
+      </div>
+      <div class="sl-panel">
+        {% if notifications_page %}
+          {% for n in notifications_page %}
+          <div class="sl-notif-item {% if not n.is_read %}unread{% endif %}">
+            <div class="sl-notif-icon">
+              {% if n.notif_type == "DUE_REMINDER" %}<i class="fa-regular fa-clock"></i>
+              {% elif n.notif_type == "FINE" %}<i class="fa-solid fa-coins"></i>
+              {% elif n.notif_type == "RESERVATION" %}<i class="fa-regular fa-calendar"></i>
+              {% elif n.notif_type == "RETURN_CONFIRM" %}<i class="fa-solid fa-check"></i>
+              {% else %}<i class="fa-regular fa-bell"></i>{% endif %}
+            </div>
+            <div>
+              <p class="mb-1">{{ n.message }}</p>
+              <span class="sl-footer-muted small">{{ n.created_on|date:"d M Y, H:i" }}</span>
+            </div>
+          </div>
+          {% endfor %}
+        {% else %}
+        <p class="sl-footer-muted mb-0 text-center py-4">You have no notifications yet.</p>
+        {% endif %}
+      </div>
+
+    {% else %}
+      <div class="sl-dash-header">
+        <div>
+          <span class="sl-eyebrow">Welcome back, {{ user.first_name|default:user.username }}</span>
+          <h1>My Dashboard</h1>
+        </div>
+        <div class="d-flex gap-2">
+          <a href="{% url 'notifications' %}" class="btn sl-btn-ghost"><i class="fa-regular fa-bell me-2"></i>Notifications</a>
+          <a href="{% url 'book_list' %}" class="btn sl-btn-primary"><i class="fa-solid fa-magnifying-glass me-2"></i>Browse Books</a>
+        </div>
+      </div>
+
+      <div class="sl-kpi-grid">
+        <div class="sl-kpi kpi-brass">
+          <i class="fa-solid fa-book kpi-icon"></i>
+          <div class="num">{{ active_borrows|length }}/{{ max_books }}</div>
+          <div class="label">Currently Borrowed</div>
+        </div>
+        <div class="sl-kpi kpi-brick">
+          <i class="fa-solid fa-triangle-exclamation kpi-icon"></i>
+          <div class="num">{{ overdue_count }}</div>
+          <div class="label">Overdue</div>
+        </div>
+        <div class="sl-kpi kpi-sage">
+          <i class="fa-solid fa-clock-rotate-left kpi-icon"></i>
+          <div class="num">{{ history_count }}</div>
+          <div class="label">Total Borrowed</div>
+        </div>
+        <div class="sl-kpi kpi-ink">
+          <i class="fa-regular fa-heart kpi-icon"></i>
+          <div class="num">{{ wishlist_count }}</div>
+          <div class="label">Wishlist</div>
+        </div>
+        <div class="sl-kpi kpi-brick">
+          <i class="fa-solid fa-fire kpi-icon"></i>
+          <div class="num">{{ reading_streak }}</div>
+          <div class="label">Day Streak</div>
+        </div>
+      </div>
+
+      <div class="sl-dash-grid">
+        <div>
+          <div class="sl-panel">
+            <div class="sl-panel-title"><h5><i class="fa-solid fa-book me-2"></i>Currently Borrowed</h5><a href="{% url 'borrowed_books' %}">View all</a></div>
+            {% if active_borrows %}
+            <div class="table-responsive">
+              <table class="table sl-table align-middle">
+                <thead><tr><th>Book</th><th>Due Date</th><th>Status</th><th></th></tr></thead>
+                <tbody>
+                {% for record in active_borrows %}
+                  <tr>
+                    <td><a href="{% url 'book_detail' record.book.id %}">{{ record.book.title }}</a></td>
+                    <td>{{ record.due_date }}</td>
+                    <td>
+                      {% if record.is_overdue %}<span class="sl-tag sl-tag-overdue">Overdue</span>
+                      {% else %}<span class="sl-tag sl-tag-available">On time</span>{% endif %}
+                    </td>
+                    <td class="text-end">
+                      <form method="post" action="{% url 'return_book' record.id %}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn sl-btn-outline-sage">Return</button>
+                      </form>
+                    </td>
+                  </tr>
+                {% endfor %}
+                </tbody>
+              </table>
+            </div>
+            {% else %}
+            <p class="sl-footer-muted mb-0">You have no books borrowed right now.</p>
+            {% endif %}
+          </div>
+
+          <div class="sl-panel">
+            <div class="sl-panel-title"><h5><i class="fa-solid fa-wand-magic-sparkles me-2"></i>Recommended for You</h5><a href="{% url 'recommendations' %}">View all</a></div>
+            {% if recommended %}
+            <div class="row g-3">
+              {% for book in recommended|slice:":4" %}
+              <div class="col-6 col-md-3">
+                <a href="{% url 'book_detail' book.id %}" class="sl-book-card text-decoration-none d-block">
+                  <div class="sl-book-cover">
+                    {% if book.cover_image %}<img src="{{ book.cover_image.url }}" alt="{{ book.title }}">
+                    {% else %}<i class="fa-solid fa-book placeholder-icon"></i>{% endif %}
+                  </div>
+                  <div class="sl-book-card-body">
+                    <div class="sl-book-title" style="font-size:0.9rem;">{{ book.title }}</div>
+                    <div class="sl-book-author" style="font-size:0.78rem;">{{ book.author }}</div>
+                  </div>
+                </a>
+              </div>
+              {% endfor %}
+            </div>
+            {% else %}
+            <p class="sl-footer-muted mb-0">Borrow a few books to get personalized picks.</p>
+            {% endif %}
+          </div>
+        </div>
+
+        <div>
+          <div class="sl-panel">
+            <div class="sl-panel-title"><h5><i class="fa-solid fa-coins me-2"></i>Outstanding Fines</h5></div>
+            {% if unpaid_fines %}
+              {% for fine in unpaid_fines %}
+              <div class="d-flex justify-content-between align-items-center mb-2 pb-2" style="border-bottom:1px solid var(--hairline);">
+                <span class="small">{{ fine.borrowed_book.book.title }}</span>
+                <a href="{% url 'pay_fine' fine.id %}" class="btn sl-btn-danger-soft btn-sm">Rs. {{ fine.amount }}</a>
+              </div>
+              {% endfor %}
+            {% else %}
+            <p class="sl-footer-muted mb-0">No outstanding fines. Nicely done!</p>
+            {% endif %}
+          </div>
+
+          <div class="sl-panel">
+            <div class="sl-panel-title"><h5><i class="fa-regular fa-bell me-2"></i>Recent Notifications</h5><a href="{% url 'notifications' %}">View all</a></div>
+            {% if notifications %}
+              {% for n in notifications %}
+              <div class="sl-notif-item {% if not n.is_read %}unread{% endif %}">
+                <div class="sl-notif-icon"><i class="fa-regular fa-bell"></i></div>
+                <div>
+                  <p class="mb-0 small">{{ n.message }}</p>
+                  <span class="sl-footer-muted" style="font-size:0.75rem;">{{ n.created_on|timesince }} ago</span>
+                </div>
+              </div>
+              {% endfor %}
+            {% else %}
+            <p class="sl-footer-muted mb-0">Nothing new right now.</p>
+            {% endif %}
+          </div>
+
+          <div class="sl-quick-grid">
+            <a href="{% url 'ebook_list' %}" class="sl-quick-tile"><i class="fa-solid fa-tablet-screen-button"></i>E-Books</a>
+            <a href="{% url 'leaderboard' %}" class="sl-quick-tile"><i class="fa-solid fa-trophy"></i>Leaderboard</a>
+            <a href="{% url 'analytics' %}" class="sl-quick-tile"><i class="fa-solid fa-chart-line"></i>Analytics</a>
+            <a href="{% url 'reservations' %}" class="sl-quick-tile"><i class="fa-regular fa-calendar"></i>Study Room</a>
+          </div>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

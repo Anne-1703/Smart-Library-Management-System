@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Quick {% if mode == "issue" %}Issue{% else %}Return{% endif %}{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">{% endblock %}
+
+{% block content %}
+<section class="sl-section">
+  <div class="container">
+    <div class="sl-dash-header">
+      <div>
+        <span class="sl-eyebrow">Front desk</span>
+        <h1>Quick {% if mode == "issue" %}Issue{% else %}Return{% endif %}</h1>
+      </div>
+      <div class="d-flex gap-2">
+        <a href="{% url 'quick_scan_issue' %}" class="btn {% if mode == 'issue' %}sl-btn-primary{% else %}sl-btn-ghost{% endif %}">Issue</a>
+        <a href="{% url 'quick_scan_return' %}" class="btn {% if mode == 'return' %}sl-btn-primary{% else %}sl-btn-ghost{% endif %}">Return</a>
+      </div>
+    </div>
+
+    <div class="sl-form-card sl-scan-card">
+      <div class="sl-scan-icon"><i class="fa-solid fa-qrcode"></i></div>
+      <p class="text-center sl-footer-muted mb-4">
+        {% if mode == "issue" %}
+          Scan the book's QR code (or type its ID/ISBN) and enter the student's username to issue it instantly.
+        {% else %}
+          Scan the book's QR code (or type its ID/ISBN) to mark it as returned and calculate any overdue fine.
+        {% endif %}
+      </p>
+
+      {% if mode == "issue" %}
+      <form method="post">
+        {% csrf_token %}
+        <div class="mb-3">
+          <label for="{{ form.student_username.id_for_label }}">Student Username</label>
+          {{ form.student_username }}
+        </div>
+        <div class="mb-3">
+          <label for="{{ form.book_code.id_for_label }}">Book QR Code / ID / ISBN</label>
+          {{ form.book_code }}
+        </div>
+        <button type="submit" class="btn sl-btn-primary w-100"><i class="fa-solid fa-right-to-bracket me-2"></i>Issue Book</button>
+      </form>
+      {% else %}
+      <form method="post">
+        {% csrf_token %}
+        <div class="mb-3">
+          <label for="book_code">Book QR Code / ID / ISBN</label>
+          <input type="text" id="book_code" name="book_code" class="form-control" placeholder="Scan QR / enter Book ID or ISBN" autofocus required>
+        </div>
+        <button type="submit" class="btn sl-btn-primary w-100"><i class="fa-solid fa-arrow-rotate-left me-2"></i>Return Book</button>
+      </form>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

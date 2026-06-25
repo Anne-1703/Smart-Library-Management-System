@@ -1,0 +1,50 @@
+/* =====================================================================
+   BRIGHTMODE.CSS
+   Light-theme (default) polish layer + print-friendly rules for
+   receipts, borrow slips, and report pages. Loaded after style.css
+   and dashboard.css so it can fine-tune contrast in bright/paper mode
+   and stay invisible on screen for [data-theme="dark"].
+===================================================================== */
+
+[data-theme="light"] body,
+html:not([data-theme]) body{
+  background-image:
+    radial-gradient(circle at 100% 0%, rgba(192,138,62,0.05), transparent 40%),
+    radial-gradient(circle at 0% 100%, rgba(92,122,92,0.04), transparent 45%);
+  background-attachment: fixed;
+}
+
+[data-theme="light"] .sl-card,
+[data-theme="light"] .sl-book-card,
+[data-theme="light"] .sl-panel,
+[data-theme="light"] .sl-kpi{
+  box-shadow: 0 1px 2px rgba(33,38,45,0.04), var(--shadow-card);
+}
+
+[data-theme="light"] .sl-hero{
+  background:
+    radial-gradient(circle at 85% 20%, rgba(192,138,62,0.10), transparent 55%),
+    linear-gradient(180deg, var(--paper-soft) 0%, var(--paper) 100%);
+}
+
+/* Slightly crisper hairlines & link contrast in bright mode */
+[data-theme="light"] .sl-navbar,
+[data-theme="light"] .sl-footer{
+  border-color: var(--hairline);
+}
+[data-theme="light"] a{ color: var(--brass-dark); }
+
+/* ---------------- PRINT (receipts / borrow slips / reports) ---------------- */
+@media print{
+  .sl-navbar, .sl-footer, #darkModeToggle, .sl-search-form,
+  .btn, .sl-quick-grid, .dropdown, .navbar-toggler, .sl-no-print{
+    display:none !important;
+  }
+  body{ background:#fff !important; color:#000 !important; }
+  .sl-card, .sl-panel, .sl-form-card{
+    box-shadow:none !important; border:1px solid #ccc !important;
+  }
+  main{ padding:0 !important; margin:0 !important; }
+  .sl-stamp{ border-color:#000 !important; color:#000 !important; }
+  a{ color:#000 !important; text-decoration:none !important; }
+}

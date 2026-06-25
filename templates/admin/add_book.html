@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{% if book %}Edit Book{% else %}Add Book{% endif %}{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">{% endblock %}
+
+{% block content %}
+<section class="sl-section">
+  <div class="container" style="max-width:760px;">
+    <div class="sl-dash-header">
+      <div>
+        <span class="sl-eyebrow">Catalog management</span>
+        <h1>{% if book %}Edit Book{% else %}Add New Book{% endif %}</h1>
+      </div>
+      <a href="{% url 'manage_books' %}" class="btn sl-btn-ghost"><i class="fa-solid fa-arrow-left me-2"></i>Back</a>
+    </div>
+
+    <div class="sl-form-card">
+      <form method="post" enctype="multipart/form-data" novalidate>
+        {% csrf_token %}
+        <div class="row g-3">
+          <div class="col-md-8">
+            <label for="{{ form.title.id_for_label }}">Title</label>
+            {{ form.title }}
+          </div>
+          <div class="col-md-4">
+            <label for="{{ form.isbn.id_for_label }}">ISBN</label>
+            {{ form.isbn }}
+          </div>
+          <div class="col-md-6">
+            <label for="{{ form.author.id_for_label }}">Author</label>
+            {{ form.author }}
+          </div>
+          <div class="col-md-6">
+            <label for="{{ form.category.id_for_label }}">Category</label>
+            {{ form.category }}
+          </div>
+          <div class="col-12">
+            <label for="{{ form.description.id_for_label }}">Description</label>
+            {{ form.description }}
+          </div>
+          <div class="col-md-4">
+            <label for="{{ form.quantity.id_for_label }}">Quantity</label>
+            {{ form.quantity }}
+          </div>
+          <div class="col-md-4">
+            <label for="{{ form.cover_image.id_for_label }}">Cover Image</label>
+            {{ form.cover_image }}
+          </div>
+          <div class="col-md-4">
+            <label for="{{ form.ebook_file.id_for_label }}">E-book File <span class="sl-footer-muted">(optional)</span></label>
+            {{ form.ebook_file }}
+          </div>
+          <div class="col-12 d-flex align-items-center gap-2 mt-2">
+            {{ form.is_active }}
+            <label for="{{ form.is_active.id_for_label }}" class="mb-0">Active (visible in catalog)</label>
+          </div>
+        </div>
+
+        {% if book %}
+        <div class="d-flex gap-3 mt-3">
+          {% if book.qr_code %}<div class="sl-qr-preview text-center"><img src="{{ book.qr_code.url }}" alt="QR"><div class="small sl-footer-muted">QR code</div></div>{% endif %}
+          {% if book.barcode_image %}<div class="sl-barcode-preview text-center"><img src="{{ book.barcode_image.url }}" alt="Barcode"><div class="small sl-footer-muted">Barcode</div></div>{% endif %}
+        </div>
+        {% else %}
+        <p class="sl-footer-muted small mt-3"><i class="fa-solid fa-circle-info me-1"></i>A QR code and barcode will be generated automatically once you save this book.</p>
+        {% endif %}
+
+        <button type="submit" class="btn sl-btn-primary mt-4 w-100">{% if book %}Save Changes{% else %}Add Book{% endif %}</button>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}

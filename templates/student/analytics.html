@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}My Analytics{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">{% endblock %}
+
+{% block content %}
+<section class="sl-section">
+  <div class="container">
+    <div class="sl-dash-header">
+      <div>
+        <span class="sl-eyebrow">My reading</span>
+        <h1>Analytics</h1>
+      </div>
+    </div>
+
+    <div class="sl-kpi-grid">
+      <div class="sl-kpi kpi-brick">
+        <i class="fa-solid fa-fire kpi-icon"></i>
+        <div class="num">{{ reading_streak }}</div>
+        <div class="label">Day Streak</div>
+      </div>
+      <div class="sl-kpi kpi-sage">
+        <i class="fa-solid fa-book-circle-check kpi-icon"></i>
+        <div class="num">{{ total_read }}</div>
+        <div class="label">Books Returned</div>
+      </div>
+      <div class="sl-kpi kpi-brass">
+        <i class="fa-solid fa-book kpi-icon"></i>
+        <div class="num">{{ currently_borrowed }}</div>
+        <div class="label">Currently Borrowed</div>
+      </div>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-lg-7">
+        <div class="sl-chart-card">
+          <div class="sl-panel-title"><h5><i class="fa-solid fa-chart-column me-2"></i>Books Read Per Month</h5></div>
+          <div class="sl-chart-wrap"><canvas id="monthsChart"></canvas></div>
+        </div>
+      </div>
+      <div class="col-lg-5">
+        <div class="sl-chart-card">
+          <div class="sl-panel-title"><h5><i class="fa-solid fa-chart-pie me-2"></i>Favorite Genres</h5></div>
+          <div class="sl-chart-wrap"><canvas id="genreChart"></canvas></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+  window.slAnalyticsData = {
+    monthsLabels: {{ months_labels|safe }},
+    monthsData: {{ months_data|safe }},
+    genreLabels: {{ genre_labels|safe }},
+    genreData: {{ genre_data|safe }}
+  };
+</script>
+<script src="{% static 'js/charts.js' %}"></script>
+{% endblock %}

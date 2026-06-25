@@ -1,0 +1,11 @@
+Django>=4.2,<5
+Pillow>=10.0
+qrcode>=7.4
+python-barcode>=0.15
+reportlab>=4.0
+
+# Optional — only required if USE_MYSQL=true (see README "Using MySQL").
+# Needs the MySQL client dev headers installed on the host system
+# (e.g. `apt-get install default-libmysqlclient-dev pkg-config` on Debian/Ubuntu,
+# or `brew install mysql-client pkg-config` on macOS) before it will build.
+# mysqlclient>=2.2

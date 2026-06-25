@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Login{% endblock %}
+
+{% block content %}
+<section class="sl-section">
+  <div class="container" style="max-width:460px;">
+    <div class="text-center mb-4">
+      <div class="sl-scan-icon mx-auto"><i class="fa-solid fa-right-to-bracket"></i></div>
+      <h1 class="mt-2">Welcome back</h1>
+      <p class="sl-footer-muted">Log in to borrow books, check your dashboard, and more.</p>
+    </div>
+
+    <div class="sl-form-card">
+      <form method="post" novalidate>
+        {% csrf_token %}
+        <div class="mb-3">
+          <label for="{{ form.username.id_for_label }}">Username</label>
+          {{ form.username }}
+        </div>
+        <div class="mb-3">
+          <label for="{{ form.password.id_for_label }}">Password</label>
+          {{ form.password }}
+        </div>
+        {% if form.non_field_errors %}
+          <div class="text-danger small mb-3">{{ form.non_field_errors|join:", " }}</div>
+        {% endif %}
+        <button type="submit" class="btn sl-btn-primary w-100">Log In</button>
+      </form>
+      <div class="d-flex justify-content-between mt-3">
+        <a href="{% url 'forgot_password' %}" class="small">Forgot password?</a>
+        <a href="{% url 'register' %}" class="small">Create an account</a>
+      </div>
+    </div>
+
+    <div class="sl-card p-3 mt-4 sl-footer-muted" style="font-size:0.82rem;">
+      <strong class="d-block mb-1" style="color:var(--ink);">Demo accounts</strong>
+      Admin: <span class="sl-mono">admin / Admin@123</span><br>
+      Librarian: <span class="sl-mono">librarian1 / Librarian@123</span><br>
+      Student: <span class="sl-mono">student1 / Student@123</span>
+    </div>
+  </div>
+</section>
+{% endblock %}

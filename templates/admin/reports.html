@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Reports{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">{% endblock %}
+
+{% block content %}
+<section class="sl-section">
+  <div class="container">
+    <div class="sl-dash-header">
+      <div>
+        <span class="sl-eyebrow">Insights</span>
+        <h1>Reports</h1>
+      </div>
+      <a href="{% url 'download_popular_books_report' %}" class="btn sl-btn-primary"><i class="fa-solid fa-file-pdf me-2"></i>Download Popular Books PDF</a>
+    </div>
+
+    <div class="sl-panel">
+      <div class="sl-panel-title"><h5><i class="fa-solid fa-star me-2"></i>Popular Books</h5></div>
+      {% if popular_books %}
+      <div class="table-responsive">
+        <table class="table sl-table align-middle">
+          <thead><tr><th>Title</th><th>Author</th><th>Times Borrowed</th></tr></thead>
+          <tbody>
+          {% for book in popular_books %}
+          <tr><td>{{ book.title }}</td><td>{{ book.author }}</td><td class="sl-mono">{{ book.borrow_count }}</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <p class="sl-footer-muted mb-0 text-center py-4">No borrowing data yet.</p>
+      {% endif %}
+    </div>
+
+    <div class="sl-dash-grid">
+      <div class="sl-panel">
+        <div class="sl-panel-title"><h5><i class="fa-solid fa-box-open me-2"></i>Low Stock Books</h5></div>
+        {% if low_stock %}
+          {% for book in low_stock %}
+          <div class="d-flex justify-content-between align-items-center mb-2 pb-2" style="border-bottom:1px solid var(--hairline);">
+            <span class="small">{{ book.title }}</span>
+            <span class="sl-tag sl-tag-overdue">{{ book.available_quantity }} left</span>
+          </div>
+          {% endfor %}
+        {% else %}
+        <p class="sl-footer-muted mb-0">Stock levels look healthy.</p>
+        {% endif %}
+      </div>
+
+      <div class="sl-panel">
+        <div class="sl-panel-title"><h5><i class="fa-solid fa-triangle-exclamation me-2"></i>Overdue Records</h5></div>
+        {% if overdue_records %}
+          {% for record in overdue_records %}
+          <div class="d-flex justify-content-between align-items-center mb-2 pb-2" style="border-bottom:1px solid var(--hairline);">
+            <span class="small">{{ record.book.title }} — {{ record.student.username }}</span>
+            <span class="sl-tag sl-tag-overdue">{{ record.days_overdue }}d overdue</span>
+          </div>
+          {% endfor %}
+        {% else %}
+        <p class="sl-footer-muted mb-0">No overdue books right now.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}My Wishlist{% endblock %}
+
+{% block content %}
+<section class="sl-section">
+  <div class="container">
+    <div class="sl-section-heading">
+      <div>
+        <span class="sl-eyebrow">Saved for later</span>
+        <h2>My Wishlist</h2>
+      </div>
+    </div>
+
+    {% if items %}
+    <div class="row g-4">
+      {% for item in items %}
+      <div class="col-6 col-md-4 col-lg-3">
+        <div class="sl-book-card">
+          <a href="{% url 'book_detail' item.book.id %}" class="text-decoration-none d-block">
+            <div class="sl-book-cover">
+              {% if item.book.cover_image %}
+                <img src="{{ item.book.cover_image.url }}" alt="{{ item.book.title }}">
+              {% else %}
+                <i class="fa-solid fa-book placeholder-icon"></i>
+              {% endif %}
+            </div>
+          </a>
+          <div class="sl-book-card-body">
+            <a href="{% url 'book_detail' item.book.id %}" class="text-decoration-none">
+              <div class="sl-book-title">{{ item.book.title }}</div>
+            </a>
+            <div class="sl-book-author">{{ item.book.author }}</div>
+            <div class="sl-book-meta">
+              {% if item.book.is_available %}
+                <span class="sl-tag sl-tag-available">Available</span>
+              {% else %}
+                <span class="sl-tag sl-tag-unavailable">Out of stock</span>
+              {% endif %}
+              <form method="post" action="{% url 'wishlist_toggle' item.book.id %}">
+                {% csrf_token %}
+                <button type="submit" class="btn sl-icon-btn" title="Remove from wishlist" style="width:30px;height:30px;">
+                  <i class="fa-solid fa-heart" style="color:var(--brick);font-size:0.8rem;"></i>
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="sl-empty-state">
+      <i class="fa-regular fa-heart"></i>
+      <p class="mb-3">Your wishlist is empty.</p>
+      <a href="{% url 'book_list' %}" class="btn sl-btn-primary">Browse Books</a>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

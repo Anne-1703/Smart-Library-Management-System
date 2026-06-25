@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Register{% endblock %}
+
+{% block content %}
+<section class="sl-section">
+  <div class="container" style="max-width:560px;">
+    <div class="text-center mb-4">
+      <div class="sl-scan-icon mx-auto"><i class="fa-solid fa-user-plus"></i></div>
+      <h1 class="mt-2">Create your account</h1>
+      <p class="sl-footer-muted">Register as a student to start borrowing books and tracking your reading.</p>
+    </div>
+
+    <div class="sl-form-card">
+      <form method="post" enctype="multipart/form-data" novalidate>
+        {% csrf_token %}
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label for="{{ form.first_name.id_for_label }}">First name</label>
+            {{ form.first_name }}
+          </div>
+          <div class="col-md-6">
+            <label for="{{ form.last_name.id_for_label }}">Last name</label>
+            {{ form.last_name }}
+          </div>
+          <div class="col-12">
+            <label for="{{ form.username.id_for_label }}">Username</label>
+            {{ form.username }}
+            {% if form.username.errors %}<div class="text-danger small mt-1">{{ form.username.errors|join:", " }}</div>{% endif %}
+          </div>
+          <div class="col-12">
+            <label for="{{ form.email.id_for_label }}">Email</label>
+            {{ form.email }}
+            {% if form.email.errors %}<div class="text-danger small mt-1">{{ form.email.errors|join:", " }}</div>{% endif %}
+          </div>
+          <div class="col-12">
+            <label for="{{ form.phone_number.id_for_label }}">Phone number <span class="sl-footer-muted">(optional)</span></label>
+            {{ form.phone_number }}
+          </div>
+          <div class="col-12">
+            <label for="{{ form.profile_photo.id_for_label }}">Profile photo <span class="sl-footer-muted">(optional)</span></label>
+            {{ form.profile_photo }}
+          </div>
+          <div class="col-md-6">
+            <label for="{{ form.password1.id_for_label }}">Password</label>
+            {{ form.password1 }}
+            {% if form.password1.errors %}<div class="text-danger small mt-1">{{ form.password1.errors|join:", " }}</div>{% endif %}
+          </div>
+          <div class="col-md-6">
+            <label for="{{ form.password2.id_for_label }}">Confirm password</label>
+            {{ form.password2 }}
+            {% if form.password2.errors %}<div class="text-danger small mt-1">{{ form.password2.errors|join:", " }}</div>{% endif %}
+          </div>
+        </div>
+        <button type="submit" class="btn sl-btn-primary mt-4 w-100">Create Account</button>
+      </form>
+      <p class="text-center mt-3 mb-0 small">Already have an account? <a href="{% url 'login' %}">Log in</a></p>
+    </div>
+  </div>
+</section>
+{% endblock %}

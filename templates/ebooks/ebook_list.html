@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}E-Books{% endblock %}
+
+{% block content %}
+<section class="sl-section">
+  <div class="container">
+    <div class="sl-section-heading">
+      <div>
+        <span class="sl-eyebrow">Read instantly</span>
+        <h2>E-Book Library</h2>
+      </div>
+    </div>
+
+    {% if ebooks %}
+    <div class="row g-4">
+      {% for book in ebooks %}
+      <div class="col-6 col-md-4 col-lg-3">
+        <div class="sl-book-card">
+          <a href="{% url 'book_detail' book.id %}" class="text-decoration-none d-block">
+            <div class="sl-book-cover">
+              {% if book.cover_image %}<img src="{{ book.cover_image.url }}" alt="{{ book.title }}">
+              {% else %}<img src="{% statc 'images/book_covers/default_book.png'%}">{% endif %}
+            </div>
+          </a>
+          <div class="sl-book-card-body">
+            <div class="sl-book-title">{{ book.title }}</div>
+            <div class="sl-book-author">{{ book.author }}</div>
+            <a href="{% url 'read_ebook' book.id %}" class="btn sl-btn-outline-sage mt-2 w-100"><i class="fa-solid fa-book-open-reader me-2"></i>Read Now</a>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="sl-empty-state">
+      <i class="fa-solid fa-tablet-screen-button"></i>
+      <p class="mb-0">No e-books are available yet.</p>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

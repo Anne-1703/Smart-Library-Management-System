@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Leaderboard{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">{% endblock %}
+
+{% block content %}
+<section class="sl-section">
+  <div class="container" style="max-width:720px;">
+    <div class="text-center mb-4">
+      <span class="sl-eyebrow">Top readers</span>
+      <h2><i class="fa-solid fa-trophy me-2" style="color:var(--brass-dark);"></i>Reading Leaderboard</h2>
+      <p class="sl-footer-muted">Ranked by total books returned. Keep borrowing to climb the list!</p>
+    </div>
+
+    <div class="sl-panel">
+      {% if top_readers %}
+        {% for reader in top_readers %}
+        <div class="sl-leaderboard-row {% if forloop.counter == 1 %}rank-1{% elif forloop.counter == 2 %}rank-2{% elif forloop.counter == 3 %}rank-3{% endif %} {% if reader == user %}fw-bold{% endif %}">
+          <span class="sl-rank">{{ forloop.counter }}</span>
+          <img src="{{ reader.profile_photo_url }}" class="rounded-circle" style="width:34px;height:34px;object-fit:cover;" alt="">
+          <span class="sl-leaderboard-name">{{ reader.first_name|default:reader.username }} {% if reader == user %}<span class="sl-footer-muted">(you)</span>{% endif %}</span>
+          <span class="sl-leaderboard-count">{{ reader.books_read }} book{{ reader.books_read|pluralize }}</span>
+        </div>
+        {% endfor %}
+      {% else %}
+      <p class="sl-footer-muted mb-0 text-center py-4">No reading activity recorded yet.</p>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

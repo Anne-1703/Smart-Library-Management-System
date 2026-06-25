@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Study Room Reservations{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">{% endblock %}
+
+{% block content %}
+<section class="sl-section">
+  <div class="container">
+    <div class="sl-section-heading">
+      <div>
+        <span class="sl-eyebrow">Quiet space</span>
+        <h2>Study Room Reservations</h2>
+      </div>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-lg-5">
+        <div class="sl-form-card">
+          <h5 class="mb-3">Reserve a Seat</h5>
+          <form method="post">
+            {% csrf_token %}
+            <div class="mb-3">
+              <label for="{{ form.seat_number.id_for_label }}">Seat</label>
+              {{ form.seat_number }}
+            </div>
+            <div class="mb-3">
+              <label for="{{ form.date.id_for_label }}">Date</label>
+              {{ form.date }}
+            </div>
+            <div class="row g-2 mb-3">
+              <div class="col-6">
+                <label for="{{ form.start_time.id_for_label }}">Start time</label>
+                {{ form.start_time }}
+              </div>
+              <div class="col-6">
+                <label for="{{ form.end_time.id_for_label }}">End time</label>
+                {{ form.end_time }}
+              </div>
+            </div>
+            <button type="submit" class="btn sl-btn-primary w-100"><i class="fa-regular fa-calendar-check me-2"></i>Reserve Seat</button>
+          </form>
+          <div class="sl-seat-legend mt-3 pt-3" style="border-top:1px solid var(--hairline);">
+            <span><i style="background:var(--sage);"></i>Rows A–D, seats 1–5 available</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-7">
+        <div class="sl-panel">
+          <div class="sl-panel-title"><h5><i class="fa-regular fa-calendar me-2"></i>My Reservations</h5></div>
+          {% if my_reservations %}
+          <div class="table-responsive">
+            <table class="table sl-table align-middle">
+              <thead><tr><th>Seat</th><th>Date</th><th>Time</th><th>Status</th><th></th></tr></thead>
+              <tbody>
+              {% for res in my_reservations %}
+                <tr>
+                  <td class="sl-mono">{{ res.seat_number }}</td>
+                  <td>{{ res.date }}</td>
+                  <td>{{ res.start_time }} – {{ res.end_time }}</td>
+                  <td>
+                    {% if res.status == "CONFIRMED" %}<span class="sl-tag sl-tag-available">Confirmed</span>
+                    {% elif res.status == "CANCELLED" %}<span class="sl-tag sl-tag-overdue">Cancelled</span>
+                    {% else %}<span class="sl-tag sl-tag-category">Completed</span>{% endif %}
+                  </td>
+                  <td class="text-end">
+                    {% if res.status == "CONFIRMED" %}
+                    <a href="{% url 'reservation_cancel' res.id %}" class="btn sl-btn-danger-soft" data-confirm="Cancel this reservation?">Cancel</a>
+                    {% endif %}
+                  </td>
+                </tr>
+              {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          {% else %}
+          <p class="sl-footer-muted mb-0">You haven't reserved a study seat yet.</p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

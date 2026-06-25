@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{% if is_librarian_page %}Manage Librarians{% else %}Manage Students{% endif %}{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">{% endblock %}
+
+{% block content %}
+<section class="sl-section">
+  <div class="container">
+    <div class="sl-dash-header">
+      <div>
+        <span class="sl-eyebrow">User management</span>
+        <h1>{% if is_librarian_page %}Librarians{% else %}Students{% endif %}</h1>
+      </div>
+      <div class="d-flex gap-2">
+        <a href="{% url 'manage_users' %}" class="btn {% if not is_librarian_page %}sl-btn-primary{% else %}sl-btn-ghost{% endif %}">Students</a>
+        <a href="{% url 'manage_librarians' %}" class="btn {% if is_librarian_page %}sl-btn-primary{% else %}sl-btn-ghost{% endif %}">Librarians</a>
+      </div>
+    </div>
+
+    {% if is_librarian_page %}
+    <div class="sl-form-card mb-4">
+      <h5 class="mb-3">Create Librarian Account</h5>
+      <form method="post">
+        {% csrf_token %}
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label for="{{ librarian_form.username.id_for_label }}">Username</label>
+            {{ librarian_form.username }}
+          </div>
+          <div class="col-md-6">
+            <label for="{{ librarian_form.email.id_for_label }}">Email</label>
+            {{ librarian_form.email }}
+          </div>
+          <div class="col-md-4">
+            <label for="{{ librarian_form.first_name.id_for_label }}">First name</label>
+            {{ librarian_form.first_name }}
+          </div>
+          <div class="col-md-4">
+            <label for="{{ librarian_form.last_name.id_for_label }}">Last name</label>
+            {{ librarian_form.last_name }}
+          </div>
+          <div class="col-md-4">
+            <label for="{{ librarian_form.phone_number.id_for_label }}">Phone</label>
+            {{ librarian_form.phone_number }}
+          </div>
+          <div class="col-md-6">
+            <label for="{{ librarian_form.password1.id_for_label }}">Password</label>
+            {{ librarian_form.password1 }}
+          </div>
+          <div class="col-md-6">
+            <label for="{{ librarian_form.password2.id_for_label }}">Confirm password</label>
+            {{ librarian_form.password2 }}
+          </div>
+        </div>
+        <button type="submit" class="btn sl-btn-primary mt-3"><i class="fa-solid fa-user-plus me-2"></i>Create Librarian</button>
+      </form>
+    </div>
+    {% endif %}
+
+    <div class="sl-panel">
+      <div class="table-responsive">
+        <table class="table sl-table align-middle">
+          <thead><tr><th>User</th><th>Username</th><th>Email</th><th>Phone</th><th>Joined</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
+          <tbody>
+          {% if is_librarian_page %}
+            {% for u in librarians %}
+            <tr>
+              <td><img src="{{ u.profile_photo_url }}" class="rounded-circle me-2" style="width:28px;height:28px;object-fit:cover;" alt="">{{ u.first_name }} {{ u.last_name }}</td>
+              <td class="sl-mono">{{ u.username }}</td>
+              <td>{{ u.email }}</td>
+              <td>{{ u.phone_number|default:"—" }}</td>
+              <td>{{ u.date_joined|date:"d M Y" }}</td>
+              <td>{% if u.is_active %}<span class="sl-tag sl-tag-available">Active</span>{% else %}<span class="sl-tag sl-tag-overdue">Deactivated</span>{% endif %}</td>
+              <td class="text-end">
+                <a href="{% url 'toggle_user_active' u.id %}" class="btn {% if u.is_active %}sl-btn-danger-soft{% else %}sl-btn-outline-sage{% endif %}">{% if u.is_active %}Deactivate{% else %}Activate{% endif %}</a>
+              </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="7" class="text-center sl-footer-muted py-4">No librarians yet.</td></tr>
+            {% endfor %}
+          {% else %}
+            {% for u in students %}
+            <tr>
+              <td><img src="{{ u.profile_photo_url }}" class="rounded-circle me-2" style="width:28px;height:28px;object-fit:cover;" alt="">{{ u.first_name }} {{ u.last_name }}</td>
+              <td class="sl-mono">{{ u.username }}</td>
+              <td>{{ u.email }}</td>
+              <td>{{ u.phone_number|default:"—" }}</td>
+              <td>{{ u.date_joined|date:"d M Y" }}</td>
+              <td>{% if u.is_active %}<span class="sl-tag sl-tag-available">Active</span>{% else %}<span class="sl-tag sl-tag-overdue">Deactivated</span>{% endif %}</td>
+              <td class="text-end">
+                <a href="{% url 'toggle_user_active' u.id %}" class="btn {% if u.is_active %}sl-btn-danger-soft{% else %}sl-btn-outline-sage{% endif %}">{% if u.is_active %}Deactivate{% else %}Activate{% endif %}</a>
+              </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="7" class="text-center sl-footer-muted py-4">No students yet.</td></tr>
+            {% endfor %}
+          {% endif %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

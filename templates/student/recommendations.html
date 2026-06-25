@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Recommended for You{% endblock %}
+
+{% block content %}
+<section class="sl-section">
+  <div class="container">
+    <div class="sl-section-heading">
+      <div>
+        <span class="sl-eyebrow">Picked for you</span>
+        <h2>Recommended Books</h2>
+      </div>
+    </div>
+    <p class="sl-footer-muted mb-4">Based on the categories you've borrowed from most — plus a few popular picks to round things out.</p>
+
+    {% if recommended %}
+    <div class="row g-4">
+      {% for book in recommended %}
+      <div class="col-6 col-md-4 col-lg-3">
+        <a href="{% url 'book_detail' book.id %}" class="sl-book-card text-decoration-none d-block">
+          <div class="sl-book-cover">
+            {% if book.cover_image %}
+              <img src="{{ book.cover_image.url }}" alt="{{ book.title }}">
+            {% else %}
+              <i class="fa-solid fa-book placeholder-icon"></i>
+            {% endif %}
+          </div>
+          <div class="sl-book-card-body">
+            <div class="sl-book-title">{{ book.title }}</div>
+            <div class="sl-book-author">{{ book.author }}</div>
+            <div class="sl-book-meta">
+              {% if book.category %}<span class="sl-tag sl-tag-category">{{ book.category.name }}</span>{% endif %}
+              {% if book.is_available %}
+                <span class="sl-tag sl-tag-available">Available</span>
+              {% else %}
+                <span class="sl-tag sl-tag-unavailable">Out of stock</span>
+              {% endif %}
+            </div>
+          </div>
+        </a>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="sl-empty-state">
+      <i class="fa-solid fa-wand-magic-sparkles"></i>
+      <p class="mb-0">Borrow a few books and we'll start tailoring recommendations for you.</p>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

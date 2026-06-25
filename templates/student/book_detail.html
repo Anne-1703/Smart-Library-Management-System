@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% block title %}{{ book.title }}{% endblock %}
+
+{% block content %}
+<section class="sl-section">
+  <div class="container">
+    <div class="row g-5">
+      <div class="col-lg-4">
+        <div class="sl-book-cover sl-card" style="aspect-ratio:3/4;">
+          {% if book.cover_image %}
+            <img src="{{ book.cover_image.url }}" alt="{{ book.title }}">
+          {% else %}
+            <i class="fa-solid fa-book placeholder-icon" style="font-size:3.5rem;"></i>
+          {% endif %}
+        </div>
+
+        {% if user.is_authenticated and user.is_student %}
+        <div class="d-flex gap-2 mt-3">
+          {% if book.is_available %}
+          <form method="post" action="{% url 'borrow_book' book.id %}" class="flex-grow-1">
+            {% csrf_token %}
+            <button type="submit" class="btn sl-btn-primary w-100"><i class="fa-solid fa-book me-2"></i>Borrow this book</button>
+          </form>
+          {% else %}
+          <button class="btn sl-btn-ghost w-100" disabled>Out of stock</button>
+          {% endif %}
+          <form method="post" action="{% url 'wishlist_toggle' book.id %}">
+            {% csrf_token %}
+            <button type="submit" class="btn sl-icon-btn" title="{% if in_wishlist %}Remove from wishlist{% else %}Add to wishlist{% endif %}">
+              <i class="fa-{% if in_wishlist %}solid{% else %}regular{% endif %} fa-heart" style="{% if in_wishlist %}color:var(--brick);{% endif %}"></i>
+            </button>
+          </form>
+        </div>
+        {% endif %}
+
+        {% if book.qr_code or book.barcode_image %}
+        <div class="sl-card p-3 mt-3 text-center sl-no-print">
+          <strong class="d-block mb-2" style="font-size:0.85rem;">Library Codes</strong>
+          <div class="d-flex justify-content-center gap-3">
+            {% if book.qr_code %}<div class="sl-qr-preview"><img src="{{ book.qr_code.url }}" alt="QR code"></div>{% endif %}
+            {% if book.barcode_image %}<div class="sl-barcode-preview"><img src="{{ book.barcode_image.url }}" alt="Barcode"></div>{% endif %}
+          </div>
+        </div>
+        {% endif %}
+      </div>
+
+      <div class="col-lg-8">
+        {% if book.category %}<span class="sl-tag sl-tag-category mb-2">{{ book.category.name }}</span>{% endif %}
+        <h1 class="mb-1">{{ book.title }}</h1>
+        <p class="sl-footer-muted fs-5">by {{ book.author }}</p>
+
+        <div class="d-flex align-items-center gap-3 mb-3">
+          <span class="sl-rating-stars">
+            {% for i in "12345" %}
+              <i class="fa-{% if forloop.counter <= book.average_rating %}solid{% else %}regular{% endif %} fa-star"></i>
+            {% endfor %}
+          </span>
+          <span class="sl-footer-muted small">{{ book.average_rating|floatformat:1 }} ({{ book.review_count }} review{{ book.review_count|pluralize }})</span>
+          {% if book.is_available %}
+            <span class="sl-tag sl-tag-available">{{ book.available_quantity }} available</span>
+          {% else %}
+            <span class="sl-tag sl-tag-unavailable">Out of stock</span>
+          {% endif %}
+          {% if book.is_ebook %}<span class="sl-tag sl-tag-category"><i class="fa-solid fa-tablet-screen-button me-1"></i>E-book</span>{% endif %}
+        </div>
+
+        <p class="sl-mono small sl-footer-muted">ISBN: {{ book.isbn }}</p>
+
+        <p style="color:var(--ink-soft);line-height:1.7;">{{ book.description|default:"No description available for this title yet." }}</p>
+
+        {% if book.is_ebook and user.is_authenticated and user.is_student %}
+        <a href="{% url 'read_ebook' book.id %}" class="btn sl-btn-outline-sage mb-4"><i class="fa-solid fa-book-open-reader me-2"></i>Read E-book</a>
+        {% endif %}
+
+        <hr class="sl-divider my-4">
+
+        <h5 class="mb-3">Reviews</h5>
+
+        {% if user.is_authenticated and user.is_student %}
+        <div class="sl-card p-3 mb-4">
+          <form method="post" action="{% url 'add_review' book.id %}">
+            {% csrf_token %}
+            <div class="row g-2 align-items-end">
+              <div class="col-md-3">
+                <label class="small">Your rating</label>
+                <select name="rating" class="form-select">
+                  {% for i in "54321" %}
+                  <option value="{{ i }}" {% if user_review.rating == i|add:0 %}selected{% endif %}>{{ i }} Star{{ i|pluralize }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div class="col-md-7">
+                <label class="small">Comment</label>
+                <input type="text" name="comment" class="form-control" value="{{ user_review.comment|default:'' }}" placeholder="Share your thoughts...">
+              </div>
+              <div class="col-md-2">
+                <button type="submit" class="btn sl-btn-primary w-100">{% if user_review %}Update{% else %}Post{% endif %}</button>
+              </div>
+            </div>
+          </form>
+        </div>
+        {% endif %}
+
+        {% for review in reviews %}
+        <div class="d-flex gap-3 mb-3 pb-3" style="border-bottom:1px solid var(--hairline);">
+          <img src="{{ review.student.profile_photo_url }}" class="rounded-circle" style="width:38px;height:38px;object-fit:cover;" alt="">
+          <div>
+            <strong>{{ review.student.first_name|default:review.student.username }}</strong>
+            <span class="sl-rating-stars ms-2">
+              {% for i in "12345" %}<i class="fa-{% if forloop.counter <= review.rating %}solid{% else %}regular{% endif %} fa-star" style="font-size:0.75rem;"></i>{% endfor %}
+            </span>
+            <p class="mb-0 mt-1" style="color:var(--ink-soft);">{{ review.comment|default:"No comment left." }}</p>
+          </div>
+        </div>
+        {% empty %}
+        <p class="sl-footer-muted">No reviews yet — be the first to share your thoughts.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

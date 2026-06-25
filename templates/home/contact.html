@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Contact{% endblock %}
+
+{% block content %}
+<section class="sl-section">
+  <div class="container" style="max-width:640px;">
+    <div class="text-center mb-4">
+      <span class="sl-eyebrow">Get in touch</span>
+      <h1>Contact the Library Desk</h1>
+      <p class="sl-footer-muted">Questions about borrowing, fines, or your account? Send us a message.</p>
+    </div>
+
+    <div class="sl-form-card">
+      <form method="post" novalidate>
+        {% csrf_token %}
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label for="{{ form.name.id_for_label }}">Name</label>
+            {{ form.name }}
+            {% if form.name.errors %}<div class="text-danger small mt-1">{{ form.name.errors|join:", " }}</div>{% endif %}
+          </div>
+          <div class="col-md-6">
+            <label for="{{ form.email.id_for_label }}">Email</label>
+            {{ form.email }}
+            {% if form.email.errors %}<div class="text-danger small mt-1">{{ form.email.errors|join:", " }}</div>{% endif %}
+          </div>
+          <div class="col-12">
+            <label for="{{ form.subject.id_for_label }}">Subject</label>
+            {{ form.subject }}
+            {% if form.subject.errors %}<div class="text-danger small mt-1">{{ form.subject.errors|join:", " }}</div>{% endif %}
+          </div>
+          <div class="col-12">
+            <label for="{{ form.message.id_for_label }}">Message</label>
+            {{ form.message }}
+            {% if form.message.errors %}<div class="text-danger small mt-1">{{ form.message.errors|join:", " }}</div>{% endif %}
+          </div>
+        </div>
+        <button type="submit" class="btn sl-btn-primary mt-4 w-100">
+          <i class="fa-regular fa-paper-plane me-2"></i>Send Message
+        </button>
+      </form>
+    </div>
+
+    <div class="text-center mt-4 sl-footer-muted">
+      <p class="mb-1"><i class="fa-regular fa-clock me-2"></i>Mon–Sat, 9:00 AM – 8:00 PM</p>
+      <p class="mb-0"><i class="fa-regular fa-envelope me-2"></i>theknowledgehub.com</p>
+    </div>
+  </div>
+</section>
+{% endblock %}
